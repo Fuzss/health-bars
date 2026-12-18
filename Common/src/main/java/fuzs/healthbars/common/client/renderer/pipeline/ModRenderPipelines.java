@@ -39,6 +39,10 @@ public final class ModRenderPipelines {
      * OIT-capable equivalent of the vanilla see-through text pipeline, required since custom geometry drawn with a
      * render type that has blending enabled is routed to the improved transparency phase. Vanilla see-through text
      * avoids that by using a dedicated render pass, which is not available for custom geometry.
+     * <p>
+     * Keeps the vanilla {@code minecraft:core/text} vertex shader and uses a custom fragment shader. The fragment
+     * shader mirrors vanilla {@code minecraft:core/text.fsh}, except that its alpha discard cutoff is lowered so the
+     * faint behind-walls overlay of translucent notched health bar sprites is not discarded before blending/OIT.
      *
      * @see RenderPipelines#text(RenderPipelines.TextParameters)
      * @see RenderPipelines#finishDynamicPipeline(RenderPipeline.Builder, String, boolean, OitStage, Consumer,
@@ -53,7 +57,7 @@ public final class ModRenderPipelines {
                             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                             .withVertexShader("core/text")
-                            .withFragmentShader("core/text")
+                            .withFragmentShader(HealthBars.id("core/text_see_through"))
                             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                             .withPrimitiveTopology(PrimitiveTopology.QUADS);
                     if (oitStage != null) {

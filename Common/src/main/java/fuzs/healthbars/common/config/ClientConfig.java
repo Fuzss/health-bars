@@ -6,8 +6,8 @@ import fuzs.puzzleslib.common.api.config.v3.ConfigCore;
 import fuzs.puzzleslib.common.api.config.v3.ValueCallback;
 import fuzs.puzzleslib.common.api.config.v3.serialization.ConfigDataSet;
 import fuzs.puzzleslib.common.api.config.v3.serialization.KeyedValueProvider;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypeIds;
@@ -181,7 +181,7 @@ public class ClientConfig implements ConfigCore {
 
         public int getTextColor(int damageAmount) {
             DyeColor color = damageAmount > 0 ? this.healColor : this.damageColor;
-            return ARGB.opaque(color.getTextColor());
+            return AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(color);
         }
     }
 

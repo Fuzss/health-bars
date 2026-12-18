@@ -47,7 +47,7 @@ public class HealthTracker {
         if (this.healthDelayFreezeTicks > 0) {
             this.healthDelayFreezeTicks--;
         }
-        float health = Mth.clamp(livingEntity.getHealth(), 0.0F, livingEntity.getMaxHealth());
+        float health = Math.clamp(livingEntity.getHealth(), 0.0F, livingEntity.getMaxHealth());
         if (this.maxHealth == -1) {
             this.health = this.lastHealth = health;
         } else if (health != this.health) {
@@ -67,11 +67,11 @@ public class HealthTracker {
     }
 
     public float getHealthProgress() {
-        return Mth.clamp(this.health / this.maxHealth, 0.0F, 1.0F);
+        return Math.clamp(this.health / this.maxHealth, 0.0F, 1.0F);
     }
 
     private float getLastHealthProgress(float partialTick) {
-        float delta = Mth.clamp(1.0F - (this.healthDelay - partialTick) / MAX_HEALTH_DELAY_PROGRESS, 0.0F, 1.0F);
+        float delta = Math.clamp(1.0F - (this.healthDelay - partialTick) / MAX_HEALTH_DELAY_PROGRESS, 0.0F, 1.0F);
         return Mth.lerp(delta, this.lastHealth, this.health);
     }
 

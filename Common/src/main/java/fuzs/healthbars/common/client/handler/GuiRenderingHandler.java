@@ -9,12 +9,14 @@ import fuzs.healthbars.common.config.ClientConfig;
 import fuzs.healthbars.common.world.entity.HealthTracker;
 import fuzs.puzzleslib.common.api.client.gui.v2.AnchorPoint;
 import fuzs.puzzleslib.common.api.util.v1.ComponentHelper;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -26,7 +28,10 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,7 +44,7 @@ public class GuiRenderingHandler {
     private static final Component SEPARATOR_COMPONENT = Component.literal(" \u25C7 ");
     private static final Identifier MOB_SELECTION_SPRITE = HealthBars.id("mob_selection");
 
-    public static void submitHealthBar(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public static void submitHealthBar(GuiGraphicsExtractor guiGraphics) {
         if (!HealthBars.CONFIG.get(ClientConfig.class).anyRendering.get()
                 || !HealthBars.CONFIG.get(ClientConfig.class).guiRendering) {
             return;
@@ -49,7 +54,7 @@ public class GuiRenderingHandler {
         if (crosshairPickEntity instanceof LivingEntity livingEntity && HealthBars.CONFIG.get(
                 ClientConfig.class).isEntityAllowed(livingEntity)) {
 
-            float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+            float partialTick = guiGraphics.deltaTracker().getGameTimeDeltaPartialTick(false);
             HealthTracker healthTracker = HealthTracker.getHealthTracker(livingEntity, false);
             if (healthTracker != null && EntityVisibilityHelper.isEntityVisible(livingEntity, partialTick, true)) {
                 ClientConfig.Gui config = HealthBars.CONFIG.get(ClientConfig.class).gui;
@@ -85,7 +90,7 @@ public class GuiRenderingHandler {
             posX.add(renderState.barWidth + 5);
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                 MOB_SELECTION_SPRITE,
                 posX.intValue(),
                 posY.intValue(),
@@ -115,7 +120,7 @@ public class GuiRenderingHandler {
         int mouseY = posY.intValue() + 10;
 
         InLevelRenderingHandler.setIsRenderingInGui(true);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics,
+        extractEntityInInventoryFollowsMouse(guiGraphics,
                 x1,
                 y1,
                 x2,
@@ -126,6 +131,45 @@ public class GuiRenderingHandler {
                 mouseY,
                 livingEntity);
         InLevelRenderingHandler.setIsRenderingInGui(false);
+    }
+
+    /**
+     * @see net.minecraft.client.gui.screens.social.EntityPortraitWidget#extractEntityInInventoryFollowsMouse(GuiGraphicsExtractor, int, int, int, int, float, float, float, EntityRenderState)
+     */
+    private static void extractEntityInInventoryFollowsMouse(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int size, float offsetY, float mouseX, float mouseY, LivingEntity entity) {
+        float centerX = (x0 + x1) / 2.0F;
+        float centerY = (y0 + y1) / 2.0F;
+        float xAngle = (float) Math.atan((centerX - mouseX) / 40.0F);
+        float yAngle = (float) Math.atan((centerY - mouseY) / 40.0F);
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf xRotation = new Quaternionf().rotateX(yAngle * 20.0F * (float) (Math.PI / 180.0));
+        rotation.mul(xRotation);
+        EntityRenderState renderState = extractRenderState(entity);
+        if (renderState instanceof LivingEntityRenderState livingRenderState) {
+            livingRenderState.bodyRot = 180.0F + xAngle * 20.0F;
+            livingRenderState.yRot = xAngle * 20.0F;
+            if (livingRenderState.pose != Pose.FALL_FLYING) {
+                livingRenderState.xRot = -yAngle * 20.0F;
+            } else {
+                livingRenderState.xRot = 0.0F;
+            }
+
+            livingRenderState.boundingBoxWidth = livingRenderState.boundingBoxWidth / livingRenderState.scale;
+            livingRenderState.boundingBoxHeight = livingRenderState.boundingBoxHeight / livingRenderState.scale;
+            livingRenderState.scale = 1.0F;
+        }
+
+        Vector3f translation = new Vector3f(0.0F, renderState.boundingBoxHeight / 2.0F + offsetY, 0.0F);
+        graphics.entity(renderState, size, translation, rotation, xRotation, x0, y0, x1, y1);
+    }
+
+    private static EntityRenderState extractRenderState(LivingEntity entity) {
+        EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        EntityRenderer<? super LivingEntity, ?> renderer = entityRenderDispatcher.getRenderer(entity);
+        EntityRenderState renderState = renderer.createRenderState(entity, 1.0F);
+        renderState.shadowPieces.clear();
+        renderState.outlineColor = 0;
+        return renderState;
     }
 
     private static void submitTitleComponent(GraphicsLayer.Gui graphicsLayer, MutableInt posX, MutableInt posY, Font font, HealthTrackerRenderState renderState, boolean isRight) {

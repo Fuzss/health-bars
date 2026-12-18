@@ -2,7 +2,7 @@ package fuzs.healthbars.common.client.helper;
 
 import fuzs.healthbars.common.HealthBars;
 import fuzs.healthbars.common.config.ClientConfig;
-import fuzs.healthbars.common.init.ModRegistry;
+import fuzs.healthbars.common.init.ModTags;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -26,7 +26,7 @@ public class HealthBarHelper {
     public static int getBarWidth(ClientConfig.BarConfig config, int maxHealth) {
         int barScale = config.scaleBarWidthByHealth ? getBarScaleFromHealth(maxHealth) - 2 : 0;
         barScale = Math.max(barScale, 0) + config.healthBarColumns;
-        return getBarWidthByScale(Mth.clamp(barScale, 1, 4));
+        return getBarWidthByScale(Math.clamp(barScale, 1, 4));
     }
 
     public static int getBarWidthByScale(int scale) {
@@ -41,7 +41,7 @@ public class HealthBarHelper {
     public static BossEvent.BossBarColor getBarColor(LivingEntity livingEntity, ClientConfig.BarColors barColors) {
         if (livingEntity.is(EntityTypeIds.ENDER_DRAGON)) {
             return BossEvent.BossBarColor.PINK;
-        } else if (livingEntity.is(ModRegistry.BOSSES_ENTITY_TYPE_TAG)) {
+        } else if (livingEntity.is(ModTags.EntityTypes.BOSSES_ENTITY_TYPE_TAG)) {
             return BossEvent.BossBarColor.PURPLE;
         } else {
             if (livingEntity instanceof Enemy) {

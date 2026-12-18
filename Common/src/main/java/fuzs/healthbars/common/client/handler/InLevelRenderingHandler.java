@@ -6,7 +6,7 @@ import fuzs.healthbars.common.client.gui.GraphicsLayer;
 import fuzs.healthbars.common.client.helper.EntityVisibilityHelper;
 import fuzs.healthbars.common.client.helper.HealthBarRenderHelper;
 import fuzs.healthbars.common.client.renderer.entity.state.HealthTrackerRenderState;
-import fuzs.healthbars.common.client.renderer.rendertype.ModRenderTypes;
+import fuzs.healthbars.common.client.renderer.pipeline.ModRenderPipelines;
 import fuzs.healthbars.common.config.ClientConfig;
 import fuzs.healthbars.common.world.entity.HealthTracker;
 import fuzs.puzzleslib.common.api.client.renderer.v2.RenderStateExtraData;
@@ -22,7 +22,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
@@ -144,7 +143,7 @@ public class InLevelRenderingHandler {
         float renderScale = (float) HealthBars.CONFIG.get(ClientConfig.class).level.renderScale;
         if (HealthBars.CONFIG.get(ClientConfig.class).level.scaleWithDistance) {
             double entityInteractionRange = Minecraft.getInstance().player.entityInteractionRange();
-            double scaleRatio = Mth.clamp((distanceToCameraSq - Math.pow(entityInteractionRange / 2.0, 2.0)) / (
+            double scaleRatio = Math.clamp((distanceToCameraSq - Math.pow(entityInteractionRange / 2.0, 2.0)) / (
                     Math.pow(entityInteractionRange * 2.0, 2.0) / 2.0), 0.0, 2.0);
             renderScale *= (float) (1.0 + scaleRatio);
         }
@@ -154,7 +153,7 @@ public class InLevelRenderingHandler {
 
     private static void submitHealthBar(GraphicsLayer graphicsLayer, int posX, int posY, HealthTrackerRenderState renderState, int color, Font.DisplayMode displayMode, int backgroundColor, int lightCoords, int outlineColor) {
         HealthBarRenderHelper.submitHealthBar(graphicsLayer,
-                displayMode == Font.DisplayMode.SEE_THROUGH ? ModRenderTypes::textSeeThrough : RenderTypes::text,
+                displayMode == Font.DisplayMode.SEE_THROUGH ? ModRenderPipelines::textSeeThrough : RenderTypes::text,
                 posX,
                 posY,
                 renderState,

@@ -3,12 +3,11 @@ package fuzs.healthbars.common.client.gui;
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import fuzs.puzzleslib.common.api.client.gui.v2.GuiGraphicsHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -94,7 +93,7 @@ public interface GraphicsLayer {
         public void blitSprite(@Nullable Function<Identifier, RenderType> renderTypeGetter, Identifier identifier, int x, int y, int width, int height, int color, int packedLight) {
             Preconditions.checkArgument(renderTypeGetter == null);
             Preconditions.checkArgument(packedLight == LightCoordsUtil.FULL_BRIGHT);
-            this.guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, y, width, height, color);
+            this.guiGraphics.blitSprite(GuiPipeline.TEXTURED, identifier, x, y, width, height, color);
         }
     }
 
@@ -178,7 +177,7 @@ public interface GraphicsLayer {
             // set the gui render state to null, so we get a NullPointerException whenever it is used, which are all the calls we need to redirect to the node collector
             GuiGraphicsExtractor guiGraphics = new GuiGraphicsExtractor(Minecraft.getInstance(), null, -1, -1) {
                 @Override
-                public void innerBlit(RenderPipeline pipeline, Identifier atlasLocation, int x1, int x2, int y1, int y2, float minU, float maxU, float minV, float maxV, int color) {
+                public void innerBlit(GuiPipeline pipeline, Identifier atlasLocation, int x1, int x2, int y1, int y2, float minU, float maxU, float minV, float maxV, int color) {
                     Preconditions.checkArgument(pipeline == null);
                     Preconditions.checkArgument(Objects.equals(atlasLocation, Sheets.GUI_SHEET));
                     RenderType renderType = renderTypeGetter.apply(atlasLocation);
@@ -208,10 +207,10 @@ public interface GraphicsLayer {
                 /**
                  * Vanilla has refactored this method in 1.21.9 to use a separate {@link net.minecraft.client.gui.render.state.TiledBlitRenderState}.
                  * <p>
-                 * This copies the old implementation from 1.21.8, so everything can still run through {@link #innerBlit(RenderPipeline, Identifier, int, int, int, int, float, float, float, float, int)}
+                 * This copies the old implementation from 1.21.8, so everything can still run through {@link #innerBlit(GuiPipeline, Identifier, int, int, int, int, float, float, float, float, int)}
                  */
                 @Override
-                public void blitTiledSprite(RenderPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height, int u, int v, int spriteWidth, int spriteHeight, int textureWidth, int textureHeight, int color) {
+                public void blitTiledSprite(GuiPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height, int u, int v, int spriteWidth, int spriteHeight, int textureWidth, int textureHeight, int color) {
                     if (width > 0 && height > 0) {
                         if (spriteWidth > 0 && spriteHeight > 0) {
                             for (int i = 0; i < width; i += spriteWidth) {

@@ -1,10 +1,10 @@
 {
-    "minecraft": "26.4",
+    "minecraft": "26.4.1",
     "mod": {
         "id": "healthbars",
         "group": "fuzs.healthbars",
         "name": "Health Bars",
-        "version": "26.4.1",
+        "version": "26.4.2",
         "authors": [
             "Fuzs"
         ],
